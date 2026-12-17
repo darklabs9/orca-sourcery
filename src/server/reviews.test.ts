@@ -104,3 +104,18 @@ test('security actions validate the identifier, severity and status', () => {
   assert.throws(() => updateBody({ ...action, value: 'unknown' }))
   assert.throws(() => updateBody({ ...action, action: 'SOLVED' }))
 })
+
+test('security groups and findings omit absent fields in Orca messages', () => {
+  const shared = {
+    id: 1,
+    repository_name: 'app',
+    issue_type: 'DEPENDENCY',
+    severity: 'HIGH',
+    first_seen_at: '2026-01-01',
+    last_seen_at: '2026-01-01'
+  }
+  for (const fields of [{ issue_counts: { total_count: 1 } }, { line_start: 5, line_end: 8 }, {}]) {
+    const row = projectFinding({ ...shared, ...fields })
+    assert.deepEqual(row, JSON.parse(JSON.stringify(row)))
+  }
+})
