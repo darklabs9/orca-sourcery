@@ -52,3 +52,13 @@ test('host and project scope', () => {
   assert.equal(pathOf('a/b/c', 9), 'projects/a%2Fb%2Fc/merge_requests/9')
   assert.throws(() => pathOf('a/../b', 3))
 })
+import { parseUsage } from './usage.ts'
+test('parse the billing card without saving unrelated pasted text', () => {
+  const u = parseUsage(
+    'Usage 2,150 lines reviewed this billing period\nResets 2 March 2027\nIncluded 2,150 of 80,000\n2 seats × 40,000 lines'
+  )
+  assert.equal(u.total - u.used, 77850)
+  assert.equal(u.seats, 2)
+  assert.equal(u.reset, '2 March 2027')
+  assert.throws(() => parseUsage('No billing data'))
+})

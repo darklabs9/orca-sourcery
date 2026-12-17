@@ -2,7 +2,7 @@
   "manifestVersion": 2,
   "id": "sourcery-review",
   "name": "Sourcery for Orca",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Triage Sourcery AI findings, read reviewer guides and manage self-hosted GitLab discussions in Orca. Unofficial integration.",
   "author": {
     "name": "darklabs9"
@@ -38,6 +38,9 @@
     },
     {
       "kind": "terminal:send"
+    },
+    {
+      "kind": "storage:own"
     }
   ],
   "icon": "assets/icon.png",

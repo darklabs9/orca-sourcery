@@ -21,6 +21,7 @@ Review Orca’s fingerprint and permissions. Open **Sourcery** from the sidebar.
 - **Overview** shows the reviewer’s guide and linked issue progress where available. **Files** opens a searchable unified diff. Viewed markers last until you leave that view. **Threads** groups inline findings by file. Reply, resolve and reopen update GitLab. Ignore only affects this view. **Activity** includes other contributors.
 - **Review** lets you confirm a [Sourcery command](https://docs.sourcery.ai/reviews/commands/) for a selected merge request. Posting a full review, guide or summary creates a GitLab comment and may use your allowance. Opening the panel alone never posts.
 - **Fix with AI** prepares an editable prompt. Copy it, or send to an agent in a local workspace on the matching project and branch. Inspect the prompt before sending.
+- **Review line usage** in Analytics shows the last billing snapshot, included and remaining lines, seat allocation, and reset date. Open Billing and paste the English usage card into Update snapshot. Only the parsed numbers, reset date and import timestamp are stored in Orca. The first load also supports a private initial LineUsage file at `~/Library/Application Support/orca-sourcery/usage.json`. The public API does not expose this billing card.
 - **Analytics** counts open and resolved threads and groups open findings by severity. [Sourcery Analytics](https://app.sourcery.ai/dashboard/analytics) provides the organization view.
 
 ## Scope

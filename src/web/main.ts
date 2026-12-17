@@ -3,6 +3,7 @@ import type { Finding, MR, Review, Context } from '../protocol'
 import { Icon } from './icon'
 import { mark } from './brand'
 import { Triage, Analytics, Overview, Files, Activity, type Index } from './dashboard'
+import { LineMeter } from './usage'
 import { css } from './style'
 
 const req = orca.plugin.request
@@ -332,7 +333,7 @@ function App() {
       ${error ? html`<p class="error">${error}</p>` : null} ${note ? html`<p>${note}</p>` : null}
     </div>
     ${page === 'Triage' ? html`<${Triage} mrs=${mrs} index=${index} select=${select} busy=${!!busy} />` : null}
-    ${page === 'Analytics' ? html`<div class="overview"><button class="sub" onClick=${() => outside('https://app.sourcery.ai/dashboard/analytics')}>Open Sourcery Analytics ↗</button><${Analytics} mrs=${mrs} index=${index} /></div>` : null}
+    ${page === 'Analytics' ? html`<div class="overview"><${LineMeter} /><button class="sub" onClick=${() => outside('https://app.sourcery.ai/dashboard/analytics')}>Open Sourcery Analytics ↗</button><${Analytics} mrs=${mrs} index=${index} /></div>` : null}
     ${detail && tab === 'Overview' ? html`<${Overview} mr=${mr} review=${review} go=${go} />` : null}
     ${detail && tab === 'Activity' ? html`<${Activity} review=${review} />` : null}
     ${

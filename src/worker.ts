@@ -1,5 +1,7 @@
 import type { OrcaWorkerApi } from 'orca/worker'
-import { realpath } from 'node:fs/promises'
+import { parseUsage } from './server/usage.ts'
+import { homedir } from 'node:os'
+import { readFile, realpath } from 'node:fs/promises'
 import { resolve, relative, isAbsolute } from 'node:path'
 import { git, run } from './server/exec.ts'
 import { host, slugOf } from './server/gitlab.ts'
@@ -15,6 +17,23 @@ export default function activate(orca: OrcaWorkerApi) {
       throw Error('Workspace changed. Refresh before continuing.')
     return ws.path
   }
+  orca.panels.handle('sr.usage', async ({ paste }) => {
+    const key = 'line-usage'
+    if (paste) {
+      const data = parseUsage(paste)
+      await orca.host.call('storage.set', { key, value: JSON.stringify(data) })
+      return data
+    }
+    const { value } = await orca.host.call('storage.get', { key })
+    if (typeof value === 'string') return JSON.parse(value)
+    try {
+      return JSON.parse(
+        await readFile(resolve(homedir(), 'Library/Application Support/orca-sourcery/usage.json'), 'utf8')
+      )
+    } catch {
+      return null
+    }
+  })
   orca.panels.handle('sr.context', async (input) => {
     const all = await rows()
     const selected = all.filter(

@@ -44,9 +44,11 @@ export type Review = {
   activity?: Activity[]
 }
 export type Context = { id: string; branch: string; repo: string }
+export type LineUsage = ReturnType<typeof import('./server/usage').parseUsage>
 export type Local = Pick<Context, 'id' | 'branch'>
 declare module 'orca' {
   interface PluginRequests {
+    'sr.usage': { input: { paste: string }; output: LineUsage | null }
     'sr.context': { input: { id: string; branch: string; name: string }; output: Context }
     'sr.inbox': { input: { repo: string; branch: string }; output: MR[] }
     'sr.stats': { input: MR; output: Stats }

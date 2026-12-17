@@ -133,7 +133,7 @@ h3{font-size:14px;font-weight:590;margin:0}
 .meter{display:grid;gap:7px}
 .compact{padding:12px;border-bottom:1px solid var(--border)}
 .bar div{background:#48ddb0}
-.period{padding-top:8px;border-top:1px solid var(--border)}
+.lines>.row{border-bottom:2px solid var(--border);margin-bottom:10px}.lines h3{font-size:16px;padding:4px 0 7px;position:relative}.lines h3:after{content:"";position:absolute;bottom:-2px;height:2px;background:var(--fg);width:155px;left:0}.lines .meter{gap:10px;border-radius:9px;border-color:#80859777}.lines .bar{height:8px;background:#8886}.lines strong{font-size:13px}.period{padding-top:8px;border-top:1px solid var(--border)}
 .daily{height:115px;display:flex;gap:2px;margin:12px 0 5px;background:repeating-linear-gradient(0deg,var(--border),transparent 1px,transparent 25%)}
 .daily>div{flex:1;display:flex;justify-content:end;flex-direction:column}
 .daily>div div:first-child,.daily>div div:first-child[style*="height: 0%"]+div{border-radius:3px 3px 0 0}
