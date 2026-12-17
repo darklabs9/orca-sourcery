@@ -1,0 +1,48 @@
+{
+  "manifestVersion": 2,
+  "id": "sourcery-review",
+  "name": "Sourcery for Orca",
+  "version": "0.1.0",
+  "description": "Triage Sourcery AI findings, read reviewer guides and manage self-hosted GitLab discussions in Orca. Unofficial integration.",
+  "author": {
+    "name": "darklabs9"
+  },
+  "license": "MIT",
+  "repository": "https://github.com/darklabs9/orca-sourcery",
+  "engines": {
+    "orca": ">=1.4.260"
+  },
+  "execution": "trusted-worker",
+  "pluginApi": 1,
+  "main": "src/worker.ts",
+  "contributes": {
+    "panels": [
+      {
+        "id": "review",
+        "title": "Sourcery",
+        "icon": "cloud",
+        "entry": "src/web/main.ts",
+        "ui": "html"
+      }
+    ]
+  },
+  "capabilities": [
+    {
+      "kind": "workspace:read"
+    },
+    {
+      "kind": "workspace:write"
+    },
+    {
+      "kind": "agent:read"
+    },
+    {
+      "kind": "terminal:send"
+    }
+  ],
+  "icon": "assets/icon.png",
+  "cover": {
+    "path": "assets/cover.png",
+    "alt": "Sourcery for Orca showing the triage queue for GitLab merge requests"
+  }
+}
