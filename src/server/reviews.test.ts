@@ -62,3 +62,45 @@ test('parse the billing card without saving unrelated pasted text', () => {
   assert.equal(u.reset, '2 March 2027')
   assert.throws(() => parseUsage('No billing data'))
 })
+
+import { projectFinding, updateBody } from './security.ts'
+import { fixPrompt } from '../prompt.ts'
+
+test('security prompts include reported fixes and locations and omit missing fields', () => {
+  const prompt = fixPrompt(
+    projectFinding({
+      id: 2,
+      title: 'Upgrade the library',
+      file_path: 'path.json',
+      line_start: 21,
+      line_end: 32,
+      fixed_versions: ['2.3.4'],
+      issue_type: 'DEPENDENCY',
+      package_name: 'widget'
+    })
+  )
+  assert.ok(prompt.includes('<issue>\nUpgrade the library'))
+  assert.ok(prompt.includes('<locations>\npath.json:21-32'))
+  assert.ok(prompt.includes('widget: 2.3.4'))
+  assert.ok(!/null|undefined|<fix_impact>/.test(prompt))
+})
+
+test('secret titles, descriptions and previews stay out of the sidebar and prompts', () => {
+  const row = projectFinding({
+    issue_type: 'SECRET',
+    title: 'private value',
+    description: 'private text',
+    secret_preview: 'private preview'
+  })
+  assert.ok(!JSON.stringify(row).includes('private'))
+  assert.ok(!fixPrompt(row).includes('private'))
+})
+
+test('security actions validate the identifier, severity and status', () => {
+  const action = { key: 2, action: 'Override', value: 'HIGH', reason: 'reviewed' }
+  const body = updateBody(action)
+  assert.ok('severity_override' in body && body.severity_override === 'HIGH')
+  assert.throws(() => updateBody({ ...action, key: -1 }))
+  assert.throws(() => updateBody({ ...action, value: 'unknown' }))
+  assert.throws(() => updateBody({ ...action, action: 'SOLVED' }))
+})

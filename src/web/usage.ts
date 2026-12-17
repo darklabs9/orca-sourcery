@@ -3,6 +3,15 @@ import type { LineUsage } from '../protocol'
 import { outside } from './dashboard'
 const fmt = (n: number) => n.toLocaleString('en-US')
 export function LineMeter() {
+  const [summary, show] = useState<{ merged: number; reviewed: number; comments: number; addressed: number } | null>(
+    null
+  )
+  useEffect(() => {
+    orca.plugin
+      .request('sr.analytics', {})
+      .then(show)
+      .catch(() => show(null))
+  }, [])
   const [data, set] = useState<LineUsage | null>(null),
     [text, input] = useState(''),
     [error, warn] = useState(''),
@@ -63,5 +72,14 @@ export function LineMeter() {
       ${editing ? html`<textarea rows="5" placeholder="Paste the Review line usage card here" value=${text} onInput=${(e: Event) => input((e.target as HTMLTextAreaElement).value)} /><button class="primary" disabled=${!text.trim()} onClick=${() => load(text)}>Save snapshot</button>` : null}
       ${error ? html`<span class="error">${error}</span>` : null}
     </div>
+    ${
+      summary
+        ? html`<section class="tile meter">
+            <strong>Last 30 days · Sourcery API</strong>
+            <div>${summary.reviewed} of ${summary.merged} merged requests reviewed</div>
+            <div>${summary.addressed} of ${summary.comments} comments addressed</div>
+          </section>`
+        : null
+    }
   </section>`
 }

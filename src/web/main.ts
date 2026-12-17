@@ -3,6 +3,8 @@ import type { Finding, MR, Review, Context } from '../protocol'
 import { Icon } from './icon'
 import { mark } from './brand'
 import { Triage, Analytics, Overview, Files, Activity, type Index } from './dashboard'
+import { Commands } from './commands'
+import { Security } from './security'
 import { LineMeter } from './usage'
 import { css } from './style'
 
@@ -31,6 +33,7 @@ const logo = html`<img src=${mark} width="25" height="25" alt="" />`
 type Focus = { id: string; branch: string; name: string }
 type Agent = { terminalId: string; label: string }
 function App() {
+  const [dark, theme] = useState(false)
   const [focus, setFocus] = useState<Focus | null>(null)
   const [refresh, setRefresh] = useState(0)
   const [ctx, setCtx] = useState<Context | null>(null)
@@ -49,7 +52,7 @@ function App() {
   const [reply, setReply] = useState('')
   const [text, setText] = useState('')
   const gen = useRef(0)
-  const [page, navigate] = useState('Triage'),
+  const [page, navigate] = useState('Security'),
     [tab, go] = useState('Overview')
   const [index, stats] = useState<Index>({})
   useEffect(() => {
@@ -119,7 +122,7 @@ function App() {
     reset()
     setReview(null)
     setCtx(null)
-    navigate('Triage')
+    navigate('Security')
     setMrs([])
     setMr(null)
     void task('Loading reviews…', async (current) => {
@@ -277,10 +280,10 @@ function App() {
   const nitpick = (f: Finding) => /nitpick|trivial/i.test(f.category + ' ' + f.severity)
   const detail = page === 'Detail' && mr && review
   const threads = detail && tab === 'Threads'
-  return html`<main class=${detail ? 'warm' : ''}>
+  return html`<main class=${dark ? 'sour darkdocs' : 'sour paper'}>
     <header class="row">
       ${logo}<strong>Sourcery</strong><span class="grow"></span>
-      <span class="org">${(mrs[0]?.repo.split('/')[0] || 'SO').slice(0, 2).toUpperCase()}</span
+      <button title="Switch theme" aria-label="Switch theme" onClick=${() => theme(!dark)}>${dark ? '☀' : '◐'}</button
       ><span class="meta">${mrs[0]?.repo.split('/')[0]}</span
       ><button
         title="Refresh"
@@ -301,7 +304,7 @@ function App() {
       detail
         ? html`<div class="detailhead">
             <div class="row">
-              <button disabled=${!!busy} onClick=${() => visit('Triage')}>${icon('chevronLeft')} Triage</button
+              <button disabled=${!!busy} onClick=${() => visit('Triage')}>${icon('chevronLeft')} Reviews</button
               ><span class="opened">${mr.draft ? 'Draft' : 'Open'}</span><span class="grow"></span
               ><button class="sub" onClick=${() => outside(mr.url)}>GitLab ↗</button>
             </div>
@@ -311,7 +314,10 @@ function App() {
         : null
     }
     <nav>
-      ${(detail ? ['Overview', 'Files', 'Threads', 'Activity'] : ['Triage', 'Review', 'Analytics']).map(
+      ${(detail
+        ? ['Overview', 'Files', 'Threads', 'Activity']
+        : ['Security', 'Triage', 'Review', 'Analytics', 'Commands']
+      ).map(
         (v) =>
           html`<button
             disabled=${!!busy}
@@ -324,7 +330,7 @@ function App() {
             }}
           >
             ${v === 'Triage' ? icon('listChecks') : v === 'Review' ? icon('gitPullRequest') : v === 'Analytics' ? html`<svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M2 1v13h13M6 11V6m4 5V2m4 9V7" /></svg>` : null}
-            ${v}${v === 'Threads' ? ' ' + findings.length : ''}
+            ${v === 'Triage' ? 'Reviews' : v === 'Review' ? 'Request' : v}${v === 'Threads' ? ' ' + findings.length : ''}
           </button>`
       )}
     </nav>
@@ -333,6 +339,8 @@ function App() {
       ${error ? html`<p class="error">${error}</p>` : null} ${note ? html`<p>${note}</p>` : null}
     </div>
     ${page === 'Triage' ? html`<${Triage} mrs=${mrs} index=${index} select=${select} busy=${!!busy} />` : null}
+    ${page === 'Commands' ? html`<${Commands} />` : null}
+    ${page === 'Security' ? html`<${Security} ctx=${ctx} />` : null}
     ${page === 'Analytics' ? html`<div class="overview"><${LineMeter} /><button class="sub" onClick=${() => outside('https://app.sourcery.ai/dashboard/analytics')}>Open Sourcery Analytics ↗</button><${Analytics} mrs=${mrs} index=${index} /></div>` : null}
     ${detail && tab === 'Overview' ? html`<${Overview} mr=${mr} review=${review} go=${go} />` : null}
     ${detail && tab === 'Activity' ? html`<${Activity} review=${review} />` : null}

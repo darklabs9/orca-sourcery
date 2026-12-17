@@ -28,16 +28,16 @@ const priority = (s: Stats) => (s.counts.critical ? 1 : s.counts.high ? 2 : s.op
 export function Triage({ mrs, index, select, busy }: Props & { select: (m: MR, tab?: string) => void; busy: boolean }) {
   const [q, search] = useState(''),
     [repo, choose] = useState(''),
-    [view, filter] = useState('All PRs')
+    [view, filter] = useState('All MRs')
   const list = mrs.filter(
     (m) =>
       (!repo || m.repo === repo) &&
       [m.repo, m.title, m.branch, '!' + m.iid, m.author].join(' ').toLowerCase().includes(q.toLowerCase())
   )
   const views: Record<string, MR[]> = {
-    'Requires my action': list.filter((m) => priorityOf(m) > 0),
-    'All PRs': list,
-    'Security findings': list.filter((m) => index[m.url]?.security)
+    'Open issues': list.filter((m) => priorityOf(m) > 0),
+    'All MRs': list,
+    'Security text': list.filter((m) => index[m.url]?.security)
   }
   function priorityOf(m: MR) {
     const s = index[m.url]
@@ -70,39 +70,35 @@ export function Triage({ mrs, index, select, busy }: Props & { select: (m: MR, t
         ${Object.entries(views).map(([v, items]) => html`<button class=${v === view ? 'selected' : ''} onClick=${() => filter(v)}>${v}<span>${items.length}</span></button>`)}
       </div>
       <section class="lane">
-        <div class="lanehead row">
-          <div class="grow">
-            <strong>${rows.some((m) => m.mine === false) ? 'Your merge requests' : 'Authored by me'}</strong>
-            <div>Your pull requests, ready for the next step.</div>
-          </div>
-          <span class="branch"><${Icon} name="gitPullRequest" size=${13} /> ${rows.length}</span>
-        </div>
+        <div class="lanehead row"><strong class="grow">Merge requests</strong> ${rows.length} results</div>
         ${rows.map((m) => {
-          const s = index[m.url],
-            p = priorityOf(m)
-          const avatar = initials(m.name || m.author || '?')
-          return html`<article key=${m.url} class=${'ticket p' + p}>
-            <div class="row">
-              <span class="priority" title="Local priority from open Sourcery severity "
-                >${p ? 'P' + p : s === null ? 'Unavailable' : !s ? 'Checking' : s.truncated ? 'Partial' : s.resolved ? 'Resolved' : 'Open'}</span
-              ><span class="grow"></span><span class="face small" title=${m.name}>${avatar}</span
-              ><button title="Open on GitLab" aria-label="Open on GitLab" onClick=${() => outside(m.url)}>
-                <${Icon} name="externalLink" size=${13} />
-              </button>
-            </div>
+          const s = index[m.url]
+          return html`<article key=${m.url} class="ticket">
             <button class="story" disabled=${busy} onClick=${() => select(m)}>
-              <strong title=${m.title}>${m.title}</strong>
-              <span class="desc">${plain(m.description || m.branch)}</span>
-              <span class="row data"
-                ><svg width="13" height="13" viewBox="0 0 16 16" fill="currentColor">
-                  <path d="M.3 7 2.4 1l2.3 5h6.6l2.3-5 2.1 6q.4 2-1 3L8 15l-6.7-5q-1.4-1-1-3" /></svg
-                >${m.repo.split('/').pop()} !${m.iid} · @${m.author} ·
-                ${elapsed(m.updated)}${m.draft ? ' · Draft' : ''}</span
+              <span class="muted">${m.repo} !${m.iid} · ${elapsed(m.updated)}</span>
+              <strong>${m.title}</strong>
+              <span class="counts"
+                >${
+                  s?.open
+                    ? [
+                        ['critical', '#ff555d'],
+                        ['high', '#ffbc00'],
+                        ['medium', '#16c4ed'],
+                        ['low', '#00ae76'],
+                        ['info', '#999']
+                      ].map(([k, c]) =>
+                        s.counts[k!] ? html`<i style=${{ background: c }}></i>${s.counts[k!]} ${k}` : null
+                      )
+                    : s === null
+                      ? 'Unavailable'
+                      : s
+                        ? 'No open findings'
+                        : 'Checking…'
+                }</span
               >
             </button>
-            <button class="foot" disabled=${busy} onClick=${() => select(m, s?.open ? 'Threads' : 'Overview')}>
-              <span class="face">${avatar}</span>${s?.open ? 'Fix comments' : 'View review'}<span class="grow"></span
-              >${s?.open ? html`<${Icon} name="messageSquare" size=${13} /> ${s.open}${s.truncated ? '+' : ''}` : null}
+            <button class="sub" disabled=${busy} onClick=${() => select(m, s?.open ? 'Threads' : 'Overview')}>
+              ${s?.open ? s.open + (s.open === 1 ? ' issue' : ' issues') : 'Guide'} ›
             </button>
           </article>`
         })}

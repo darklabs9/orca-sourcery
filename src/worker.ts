@@ -1,4 +1,5 @@
 import type { OrcaWorkerApi } from 'orca/worker'
+import { analytics, security, issue, update } from './server/security.ts'
 import { parseUsage } from './server/usage.ts'
 import { homedir } from 'node:os'
 import { readFile, realpath } from 'node:fs/promises'
@@ -17,6 +18,10 @@ export default function activate(orca: OrcaWorkerApi) {
       throw Error('Workspace changed. Refresh before continuing.')
     return ws.path
   }
+  orca.panels.handle('sr.analytics', analytics)
+  orca.panels.handle('sr.security', ({ group }) => security(group))
+  orca.panels.handle('sr.issue', ({ group, key }) => issue(group, key))
+  orca.panels.handle('sr.update', update)
   orca.panels.handle('sr.usage', async ({ paste }) => {
     const key = 'line-usage'
     if (paste) {
@@ -57,6 +62,10 @@ export default function activate(orca: OrcaWorkerApi) {
     const file = relative(dir, await realpath(resolve(dir, input.file)))
     if (!file || file.startsWith('..') || file.startsWith('-') || isAbsolute(file))
       throw Error('File is outside this workspace.')
+    if (input.cursor) {
+      await run('cursor', ['--goto', resolve(dir, file) + ':' + (Number(input.line) || 1)])
+      return true
+    }
     await run('orca', [
       'file',
       'open',
